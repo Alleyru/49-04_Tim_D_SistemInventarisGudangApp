@@ -5,7 +5,9 @@ use App\Http\Controllers\BarangController;
 use App\Http\Controllers\ZonasiRakController;
 use App\Http\Controllers\KendaraanController;
 use App\Http\Controllers\PerawatanController;
+use App\Http\Controllers\SupplierController;
 use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\LogRequestMiddleware;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -38,5 +40,13 @@ Route::middleware('auth')->group(function () {
         Route::put('/kendaraan/{kendaraan}', [KendaraanController::class, 'update'])->name('kendaraan.update');
         Route::delete('/kendaraan/{kendaraan}', [KendaraanController::class, 'destroy'])->name('kendaraan.destroy');
         Route::delete('/perawatan/{perawatan}', [PerawatanController::class, 'destroy'])->name('perawatan.destroy');
+    });
+
+    // Rute CRUD Supplier (Ibnu)
+    Route::middleware(LogRequestMiddleware::class)->group(function () {
+        Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
+        Route::post('/suppliers', [SupplierController::class, 'store'])->name('suppliers.store');
+        Route::put('/suppliers/{id}', [SupplierController::class, 'update'])->name('suppliers.update');
+        Route::delete('/suppliers/{id}', [SupplierController::class, 'destroy'])->name('suppliers.destroy');
     });
 });
