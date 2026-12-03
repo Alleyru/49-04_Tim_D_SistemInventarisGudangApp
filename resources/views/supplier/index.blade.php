@@ -1,235 +1,260 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manajemen Supplier Gudang</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f3f6fa; color: #1f2937; }
-        .container { width: min(1400px, 94%); margin: 30px auto; }
-        .header { background: #17365d; color: #fff; padding: 24px 28px; border-radius: 12px 12px 0 0; }
-        .header h1 { margin: 0 0 6px; font-size: 28px; }
-        .content { background: #fff; padding: 24px; border-radius: 0 0 12px 12px; box-shadow: 0 4px 18px rgba(0,0,0,.08); }
-        .toolbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
-        .toolbar-left { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-        .toolbar h2 { margin: 0; font-size: 22px; }
-        .btn { border: 0; border-radius: 7px; padding: 10px 15px; cursor: pointer; font-weight: 700; text-decoration: none; display: inline-block; }
-        .btn-primary { background: #1769aa; color: #fff; }
-        .btn-success { background: #198754; color: #fff; }
-        .btn-warning { background: #f0ad4e; color: #fff; }
-        .btn-danger { background: #dc3545; color: #fff; }
-        .btn-secondary { background: #6c757d; color: #fff; }
-        .search { display: flex; gap: 8px; margin-bottom: 18px; }
-        .search input { flex: 1; min-width: 220px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 7px; }
-        .alert { padding: 12px 15px; border-radius: 7px; margin-bottom: 18px; }
-        .alert-success { background: #d1e7dd; color: #0f5132; }
-        .alert-error { background: #f8d7da; color: #842029; }
-        .table-wrap { overflow-x: auto; border: 1px solid #dee2e6; border-radius: 8px; }
-        table { width: 100%; border-collapse: collapse; min-width: 1200px; }
-        th, td { padding: 11px 10px; border-bottom: 1px solid #e5e7eb; vertical-align: top; text-align: left; }
-        th { background: #17365d; color: #fff; white-space: nowrap; }
-        tr:nth-child(even) td { background: #f8fafc; }
-        .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-        .actions .btn { padding: 7px 10px; font-size: 13px; }
-        .empty { text-align: center; padding: 35px; color: #64748b; }
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); padding: 30px 15px; overflow-y: auto; z-index: 1000; }
-        .modal.show { display: block; }
-        .modal-box { width: min(850px, 100%); margin: auto; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
-        .modal-header { background: #17365d; color: #fff; padding: 17px 22px; display: flex; justify-content: space-between; align-items: center; }
-        .modal-header h3 { margin: 0; }
-        .close { background: transparent; color: #fff; border: 0; font-size: 26px; cursor: pointer; }
-        .form { padding: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .field { display: flex; flex-direction: column; gap: 6px; }
-        .field.full { grid-column: 1 / -1; }
-        label { font-weight: 700; font-size: 14px; }
-        input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 7px; font: inherit; }
-        textarea { min-height: 90px; resize: vertical; }
-        .modal-footer { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; padding-top: 5px; }
-        .required { color: #dc3545; }
-        .count { color: #64748b; font-size: 14px; }
-        .status-badge { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 700; }
-    </style>
-</head>
-<body>
-<div class="container">
-    <div class="header">
-        <h1>Manajemen Supplier Gudang</h1>
+@extends('layouts.app')
+
+@section('content')
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Manajemen Supplier Gudang</h2>
+            <p class="text-muted mb-0">Data pemasok, legalitas, dan kontak PIC gudang.</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalSupplier">
+            + Tambah Supplier
+        </button>
     </div>
 
-    <div class="content">
-        {{-- Menampilkan Flash Message Success / Error --}}
-        @if (session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
-        @endif
-
-        @if ($errors->any())
-            <div class="alert alert-error">
-                <ul style="margin:0; padding-left:20px;">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        <div class="toolbar">
-            <div class="toolbar-left">
-                <h2>Data Supplier</h2>
-                <span class="count">{{ $totalData }} data</span>
-            </div>
-            <button type="button" class="btn btn-primary" onclick="openTambah()">+ Tambah Supplier</button>
+    @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
+    @endif
 
-        {{-- Form Pencarian --}}
-        <form method="get" action="{{ route('suppliers.index') }}" class="search">
-            <input type="text" name="q" value="{{ $keyword }}" placeholder="Cari kode, nama, PIC, legalitas, telepon, email...">
-            <button class="btn btn-secondary" type="submit">Cari</button>
-            @if ($keyword !== '')
-                <a class="btn btn-warning" href="{{ route('suppliers.index') }}">Reset</a>
-            @endif
-        </form>
+    @if ($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <ul class="mb-0 ps-3">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
 
-        {{-- Tabel Data Supplier --}}
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>No</th>
-                        <th>Kode Supplier</th>
-                        <th>Nama Supplier</th>
-                        <th>Alamat Kantor</th>
-                        <th>Legalitas</th>
-                        <th>No. Legalitas</th>
-                        <th>PIC</th>
-                        <th>Jabatan</th>
-                        <th>Telepon</th>
-                        <th>Email</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                @forelse ($suppliers as $index => $row)
-                    <tr>
-                        <td>{{ $index + 1 }}</td>
-                        <td>{{ $row->kode_supplier }}</td>
-                        <td>{{ $row->nama_supplier }}</td>
-                        <td>{!! nl2br(e($row->alamat)) !!}</td>
-                        <td><span class="status-badge">{{ $row->legalitas }}</span></td>
-                        <td>{{ $row->nomor_legalitas }}</td>
-                        <td>{{ $row->pic }}</td>
-                        <td>{{ $row->jabatan }}</td>
-                        <td>{{ $row->telepon }}</td>
-                        <td>{{ $row->email }}</td>
-                        <td>
-                            <div class="actions">
-                                <a class="btn btn-warning" href="{{ route('suppliers.index', ['edit' => $row->id]) }}">Edit</a>
-                                <form action="{{ route('suppliers.destroy', $row->id) }}" method="post" onsubmit="return confirm('Yakin ingin menghapus supplier ini?');" style="margin:0;">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger">Hapus</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="11" class="empty">Belum ada data supplier.</td>
-                    </tr>
-                @endforelse
-                </tbody>
-            </table>
+    {{-- Tabel Data Supplier --}}
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <h5 class="mb-0 fw-semibold">Data Supplier</h5>
+                <span class="text-muted small">({{ $totalData }} data)</span>
+            </div>
+            <form method="get" action="{{ route('suppliers.index') }}" class="d-flex gap-2">
+                <input type="text" name="q" value="{{ $keyword }}" class="form-control form-control-sm"
+                       style="min-width: 240px;" placeholder="Cari kode, nama, PIC, legalitas, telepon...">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Cari</button>
+                @if ($keyword !== '')
+                    <a href="{{ route('suppliers.index') }}" class="btn btn-sm btn-outline-warning">Reset</a>
+                @endif
+            </form>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">No</th>
+                            <th>Kode</th>
+                            <th>Nama Supplier</th>
+                            <th>Alamat Kantor</th>
+                            <th>Legalitas</th>
+                            <th>No. Legalitas</th>
+                            <th>PIC</th>
+                            <th>Jabatan</th>
+                            <th>Telepon</th>
+                            <th>Email</th>
+                            <th class="text-end pe-3">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($suppliers as $row)
+                            <tr>
+                                <td class="ps-3">{{ $loop->iteration }}</td>
+                                <td><code>{{ $row->kode_supplier }}</code></td>
+                                <td class="fw-medium">{{ $row->nama_supplier }}</td>
+                                <td>{!! nl2br(e($row->alamat)) !!}</td>
+                                <td><span class="badge bg-primary">{{ $row->legalitas }}</span></td>
+                                <td>{{ $row->nomor_legalitas ?: '-' }}</td>
+                                <td>{{ $row->pic }}</td>
+                                <td>{{ $row->jabatan ?: '-' }}</td>
+                                <td>{{ $row->telepon }}</td>
+                                <td>{{ $row->email }}</td>
+                                <td class="text-end pe-3">
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="{{ route('suppliers.index', ['edit' => $row->id]) }}" class="btn btn-sm btn-outline-warning">Edit</a>
+                                        <form action="{{ route('suppliers.destroy', $row->id) }}" method="POST"
+                                              onsubmit="return confirm('Yakin ingin menghapus supplier ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="11" class="text-center text-muted py-4">
+                                    Belum ada data supplier.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
 
-{{-- Modal Form Tambah / Edit --}}
-<div id="modalPemasok" class="modal {{ $dataEdit ? 'show' : '' }}">
-    <div class="modal-box">
-        <div class="modal-header">
-            <h3>{{ $dataEdit ? 'Edit Supplier' : 'Tambah Supplier' }}</h3>
-            <button type="button" class="close" onclick="closeModal()">&times;</button>
-        </div>
-
-        <form action="{{ $dataEdit ? route('suppliers.update', $dataEdit->id) : route('suppliers.store') }}" method="post" class="form">
+{{-- Modal Tambah Supplier --}}
+<div class="modal fade" id="modalSupplier" tabindex="-1" aria-labelledby="modalSupplierLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form action="{{ route('suppliers.store') }}" method="POST" class="modal-content">
             @csrf
-            @if($dataEdit)
-                @method('PUT')
-            @endif
-
-            <div class="field">
-                <label>Kode Supplier <span class="required">*</span></label>
-                <input type="text" name="kode_supplier" maxlength="20" required value="{{ old('kode_supplier', $dataEdit->kode_supplier ?? '') }}">
+            <div class="modal-header">
+                <h5 class="modal-title fw-semibold" id="modalSupplierLabel">Tambah Supplier</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-
-            <div class="field">
-                <label>Nama Supplier <span class="required">*</span></label>
-                <input type="text" name="nama_supplier" maxlength="100" required value="{{ old('nama_supplier', $dataEdit->nama_supplier ?? '') }}">
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="kode_supplier" class="form-label">Kode Supplier <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="kode_supplier" name="kode_supplier" maxlength="20" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="nama_supplier" class="form-label">Nama Supplier <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="nama_supplier" name="nama_supplier" maxlength="100" required>
+                    </div>
+                    <div class="col-12">
+                        <label for="alamat" class="form-label">Alamat Kantor <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="alamat" name="alamat" rows="2" required></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="legalitas" class="form-label">Legalitas <span class="text-danger">*</span></label>
+                        <select class="form-select" id="legalitas" name="legalitas" required>
+                            <option value="" disabled selected hidden>Pilih</option>
+                            @foreach (['PT', 'CV', 'UD', 'Koperasi', 'Firma', 'Lainnya'] as $opsi)
+                                <option value="{{ $opsi }}">{{ $opsi }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="nomor_legalitas" class="form-label">Nomor Legalitas</label>
+                        <input type="text" class="form-control" id="nomor_legalitas" name="nomor_legalitas" maxlength="50">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="pic" class="form-label">PIC Supplier <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="pic" name="pic" maxlength="100" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="jabatan" class="form-label">Jabatan PIC</label>
+                        <input type="text" class="form-control" id="jabatan" name="jabatan" maxlength="100">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="telepon" class="form-label">Telepon <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="telepon" name="telepon" maxlength="20" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" id="email" name="email" maxlength="100" required>
+                    </div>
+                </div>
             </div>
-
-            <div class="field full">
-                <label>Alamat Kantor <span class="required">*</span></label>
-                <textarea name="alamat" required>{{ old('alamat', $dataEdit->alamat ?? '') }}</textarea>
-            </div>
-
-            <div class="field">
-                <label>Legalitas <span class="required">*</span></label>
-                <select name="legalitas" required>
-                    <option value="">-- Pilih --</option>
-                    @php $opsiLegalitas = ["PT", "CV", "UD", "Koperasi", "Firma", "Lainnya"]; @endphp
-                    @foreach ($opsiLegalitas as $opsi)
-                        <option value="{{ $opsi }}" {{ (old('legalitas', $dataEdit->legalitas ?? '') === $opsi) ? 'selected' : '' }}>
-                            {{ $opsi }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="field">
-                <label>Nomor Legalitas</label>
-                <input type="text" name="nomor_legalitas" maxlength="50" value="{{ old('nomor_legalitas', $dataEdit->nomor_legalitas ?? '') }}">
-            </div>
-
-            <div class="field">
-                <label>PIC Supplier <span class="required">*</span></label>
-                <input type="text" name="pic" maxlength="100" required value="{{ old('pic', $dataEdit->pic ?? '') }}">
-            </div>
-
-            <div class="field">
-                <label>Jabatan PIC</label>
-                <input type="text" name="jabatan" maxlength="100" value="{{ old('jabatan', $dataEdit->jabatan ?? '') }}">
-            </div>
-
-            <div class="field">
-                <label>Telepon <span class="required">*</span></label>
-                <input type="text" name="telepon" maxlength="20" required value="{{ old('telepon', $dataEdit->telepon ?? '') }}">
-            </div>
-
-            <div class="field">
-                <label>Email <span class="required">*</span></label>
-                <input type="email" name="email" maxlength="100" required value="{{ old('email', $dataEdit->email ?? '') }}">
-            </div>
-
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
-                <button type="submit" class="btn btn-success">{{ $dataEdit ? 'Simpan Perubahan' : 'Simpan Supplier' }}</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
             </div>
         </form>
     </div>
 </div>
+
+{{-- Modal Edit Supplier --}}
+@if ($dataEdit)
+<div class="modal fade" id="modalEditSupplier" tabindex="-1" aria-labelledby="modalEditSupplierLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form action="{{ route('suppliers.update', $dataEdit->id) }}" method="POST" class="modal-content">
+            @csrf
+            @method('PUT')
+            <div class="modal-header">
+                <h5 class="modal-title fw-semibold" id="modalEditSupplierLabel">Edit Supplier</h5>
+                <a href="{{ route('suppliers.index') }}" class="btn-close" aria-label="Close"></a>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="edit_kode_supplier" class="form-label">Kode Supplier <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="edit_kode_supplier" name="kode_supplier" maxlength="20"
+                               value="{{ old('kode_supplier', $dataEdit->kode_supplier) }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="edit_nama_supplier" class="form-label">Nama Supplier <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="edit_nama_supplier" name="nama_supplier" maxlength="100"
+                               value="{{ old('nama_supplier', $dataEdit->nama_supplier) }}" required>
+                    </div>
+                    <div class="col-12">
+                        <label for="edit_alamat" class="form-label">Alamat Kantor <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="edit_alamat" name="alamat" rows="2" required>{{ old('alamat', $dataEdit->alamat) }}</textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="edit_legalitas" class="form-label">Legalitas <span class="text-danger">*</span></label>
+                        <select class="form-select" id="edit_legalitas" name="legalitas" required>
+                            @foreach (['PT', 'CV', 'UD', 'Koperasi', 'Firma', 'Lainnya'] as $opsi)
+                                <option value="{{ $opsi }}" @selected(old('legalitas', $dataEdit->legalitas) === $opsi)>{{ $opsi }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="edit_nomor_legalitas" class="form-label">Nomor Legalitas</label>
+                        <input type="text" class="form-control" id="edit_nomor_legalitas" name="nomor_legalitas" maxlength="50"
+                               value="{{ old('nomor_legalitas', $dataEdit->nomor_legalitas) }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="edit_pic" class="form-label">PIC Supplier <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="edit_pic" name="pic" maxlength="100"
+                               value="{{ old('pic', $dataEdit->pic) }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="edit_jabatan" class="form-label">Jabatan PIC</label>
+                        <input type="text" class="form-control" id="edit_jabatan" name="jabatan" maxlength="100"
+                               value="{{ old('jabatan', $dataEdit->jabatan) }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="edit_telepon" class="form-label">Telepon <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="edit_telepon" name="telepon" maxlength="20"
+                               value="{{ old('telepon', $dataEdit->telepon) }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="edit_email" class="form-label">Email <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" id="edit_email" name="email" maxlength="100"
+                               value="{{ old('email', $dataEdit->email) }}" required>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a href="{{ route('suppliers.index') }}" class="btn btn-secondary">Batal</a>
+                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
 
 <script>
-function openTambah() {
-    window.location.href = "{{ route('suppliers.index', ['baru' => 1]) }}";
-}
+    var modalTambah = document.getElementById('modalSupplier');
+    if (modalTambah) {
+        modalTambah.addEventListener('hidden.bs.modal', function () {
+            var form = modalTambah.querySelector('form');
+            if (form) form.reset();
+        });
+    }
 
-function closeModal() {
-    window.location.href = "{{ route('suppliers.index') }}";
-}
-
-@if (request()->has('baru'))
-document.getElementById("modalPemasok").classList.add("show");
-@endif
+    @if ($dataEdit)
+    document.addEventListener('DOMContentLoaded', function () {
+        var modalEdit = document.getElementById('modalEditSupplier');
+        if (modalEdit && window.bootstrap) {
+            new window.bootstrap.Modal(modalEdit).show();
+            modalEdit.addEventListener('hidden.bs.modal', function () {
+                window.location.href = "{{ route('suppliers.index') }}";
+            });
+        }
+    });
+    @endif
 </script>
-</body>
-</html>
+@endsection

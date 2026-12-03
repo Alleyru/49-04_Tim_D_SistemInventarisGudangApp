@@ -32,7 +32,16 @@
                     <ul class="navbar-nav me-auto">
                         @auth
                             <li class="nav-item">
-                                <a class="nav-link fw-semibold" href="{{ route('barang.index') }}">Data Barang</a>
+                                <a class="nav-link fw-semibold {{ request()->routeIs('barang.*') ? 'active text-primary' : '' }}" href="{{ route('barang.index') }}">Data Barang</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold {{ request()->routeIs('zonasi.*') ? 'active text-primary' : '' }}" href="{{ route('zonasi.index') }}">Zonasi & Rak</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold {{ request()->routeIs('kendaraan.*') ? 'active text-primary' : '' }}" href="{{ route('kendaraan.index') }}">Kendaraan</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold {{ request()->routeIs('suppliers.*') ? 'active text-primary' : '' }}" href="{{ route('suppliers.index') }}">Supplier</a>
                             </li>
                         @endauth
                     </ul>

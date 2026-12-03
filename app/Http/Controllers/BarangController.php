@@ -45,7 +45,7 @@ class BarangController extends Controller
             'jumlah_barang' => $request->jumlah_barang,
         ]);
 
-        return redirect()->route('barang.index');
+        return redirect()->route('barang.index')->with('success', 'Data barang berhasil ditambahkan.');
     }
 
     /**
@@ -88,7 +88,7 @@ class BarangController extends Controller
             'jumlah_barang' => $request->jumlah_barang,
         ]);
 
-        return redirect()->route('barang.index');
+        return redirect()->route('barang.index')->with('success', 'Data barang berhasil diperbarui.');
     }
 
     /**
@@ -99,6 +99,6 @@ class BarangController extends Controller
         $barang = \App\Models\Barang::findOrFail($id);
         $barang->delete();
 
-        return redirect()->route('barang.index');
+        return redirect()->route('barang.index')->with('success', 'Data barang berhasil dihapus.');
     }
 }
